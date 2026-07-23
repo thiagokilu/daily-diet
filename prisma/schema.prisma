@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id       String @id @default(cuid())
+  name     String
+  email    String @unique
+  password String
+  meals    MealLog[] // Um usuário pode ter várias refeições (1 para N)
+}
+
+model MealLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String   // Nome da refeição (ex: "Arroz Integral")
+  quantity  Float    // Quantidade consumida (ex: 150)
+  unit      String   // Unidade (ex: "g", "ml")
+  calories  Int      // Calorias totais (Corrigido de kalories para calories)
+  protein   Float?   // opcional: gramas de proteína
+  carbs     Float?   // opcional: gramas de carboidrato
+  fat       Float?   // opcional: gramas de gordura
+  createdAt DateTime @default(now())
+
+  // Otimização: Índice composto para buscar os logs do usuário por data rapidamente
+  @@index([userId, createdAt])
+}
